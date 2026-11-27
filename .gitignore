@@ -4,3 +4,4 @@ __pycache__/
 *.zip
 *.crx
 dist/
+keys/chromium-dev-public.pem

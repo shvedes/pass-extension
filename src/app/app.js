@@ -989,9 +989,12 @@ $("#btn-menu").addEventListener("click", () => {
   menu.hidden = !menu.hidden;
 });
 
+const nextTheme = { dark: "light", light: "system", system: "dark" };
+
 function applyTheme(theme) {
   UI.applyTheme(theme);
-  $("#theme-label").textContent = theme === "dark" ? "Light" : "Dark";
+  $('[data-action="theme"]').dataset.theme = theme;
+  $("#theme-label").textContent = theme[0].toUpperCase() + theme.slice(1);
 }
 document.addEventListener("click", (event) => {
   const menu = $("#main-menu");
@@ -1004,7 +1007,7 @@ $("#main-menu").addEventListener("click", (event) => {
   if (action !== "theme") $("#main-menu").hidden = true;
   if (action === "theme") guard(async () => {
     const settings = await Settings.get();
-    const theme = settings.theme === "dark" ? "light" : "dark";
+    const theme = nextTheme[settings.theme];
     await Settings.update({ theme });
     applyTheme(theme);
   });

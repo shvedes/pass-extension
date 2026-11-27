@@ -1,9 +1,21 @@
 /* Helpers shared by the manager and the toolbar popup. */
 "use strict";
 
+const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+
+function applySystemTheme() {
+  document.documentElement.dataset.theme = systemTheme.matches ? "dark" : "light";
+}
+
 const UI = {
   applyTheme(theme) {
-    document.documentElement.dataset.theme = theme;
+    systemTheme.removeEventListener("change", applySystemTheme);
+    if (theme === "system") {
+      systemTheme.addEventListener("change", applySystemTheme);
+      applySystemTheme();
+    } else {
+      document.documentElement.dataset.theme = theme;
+    }
   },
 
   toast(message, isError = false) {

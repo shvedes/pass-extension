@@ -30,8 +30,12 @@ const Settings = vm.runInNewContext(fs.readFileSync(file, "utf8") + "\nSettings;
 
 (async () => {
   const initial = JSON.parse(JSON.stringify(await Settings.get()));
-  assert.deepStrictEqual(initial, { autoPush: false, autoPull: false, sidebarWidth: 310, theme: "dark" });
+  assert.deepStrictEqual(initial, { autoPush: false, autoPull: false, sidebarWidth: 310, theme: "system" });
   store.passSettings = { sidebarWidth: 360, theme: "system" };
+  assert.strictEqual((await Settings.get()).theme, "system");
+  store.passSettings.theme = "invalid";
+  assert.strictEqual((await Settings.get()).theme, "system");
+  store.passSettings.theme = "dark";
   assert.strictEqual((await Settings.get()).theme, "dark");
   const updated = await Settings.update({ theme: "light", autoPush: true, autoPull: true });
   assert.strictEqual(updated.theme, "light");

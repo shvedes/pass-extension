@@ -6,7 +6,7 @@ const Settings = {
     autoPush: false,
     autoPull: false,
     sidebarWidth: 310,
-    theme: "dark"
+    theme: "system"
   },
 
   async get() {
@@ -17,7 +17,7 @@ const Settings = {
       console.error("Could not read settings:", err);
     }
     const settings = Object.assign({}, this.DEFAULTS, data.passSettings || {});
-    if (settings.theme !== "light" && settings.theme !== "dark") {
+    if (!["light", "dark", "system"].includes(settings.theme)) {
       settings.theme = this.DEFAULTS.theme;
     }
     return settings;

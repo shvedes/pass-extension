@@ -13,7 +13,21 @@ if [[ -n "$SIGNING_KEY" ]]; then
   [[ -f "$SIGNING_KEY" ]] || { echo "error: Chromium signing key not found" >&2; exit 1; }
   SIGNING_KEY="$(cd "$(dirname "$SIGNING_KEY")" && pwd)/$(basename "$SIGNING_KEY")"
   PUBLIC_KEY="$(openssl pkey -in "$SIGNING_KEY" -pubout -outform DER | openssl base64 -A)"
-  python3 - "$PUBLIC_KEY" <<'PY'
+else
+  # Keep the unpacked extension ID stable across ZIP imports and build paths.
+  DEV_PUBLIC_KEY="$ROOT/keys/chromium-dev-public.pem"
+  if [[ ! -s "$DEV_PUBLIC_KEY" ]]; then
+    mkdir -p "$ROOT/keys"
+    GENERATED_KEY="$(mktemp "$ROOT/keys/.chromium-dev-public.XXXXXX")"
+    trap 'rm -f "$GENERATED_KEY"' EXIT
+    openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -quiet |
+      openssl pkey -pubout > "$GENERATED_KEY"
+    mv -n "$GENERATED_KEY" "$DEV_PUBLIC_KEY"
+  fi
+  PUBLIC_KEY="$(openssl pkey -pubin -in "$DEV_PUBLIC_KEY" -pubout -outform DER | openssl base64 -A)"
+fi
+
+python3 - "$PUBLIC_KEY" <<'PY'
 import base64, hashlib, json, sys
 from pathlib import Path
 
@@ -26,8 +40,8 @@ path = Path("dist/chromium/manifest.json")
 manifest = json.loads(path.read_text(encoding="utf-8"))
 manifest["key"] = key
 path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+print(f"Chromium extension ID: {extension_id}")
 PY
-fi
 
 BROWSER="${CHROMIUM_BIN:-}"
 if [[ -z "$BROWSER" ]]; then

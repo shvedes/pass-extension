@@ -97,6 +97,7 @@ html, body {
 .menu-icon.key { -webkit-mask-image: url(../icons/lucide/key-round.svg); mask-image: url(../icons/lucide/key-round.svg); }
 .menu-icon.info { -webkit-mask-image: url(../icons/lucide/info.svg); mask-image: url(../icons/lucide/info.svg); }
 .menu-icon.sun-moon { mask-image: url(../icons/lucide/sun-moon.svg); }
+[data-action="theme"][data-theme="system"] .menu-icon { mask-image: url(../icons/desktop.svg); }
 .menu-icon.ellipsis { -webkit-mask-image: url(../icons/lucide/ellipsis.svg); mask-image: url(../icons/lucide/ellipsis.svg); }
 .top-icon.plus { -webkit-mask-image: url(../icons/lucide/plus.svg); mask-image: url(../icons/lucide/plus.svg); }
 .top-icon.sparkles { -webkit-mask-image: url(../icons/lucide/sparkles.svg); mask-image: url(../icons/lucide/sparkles.svg); }
