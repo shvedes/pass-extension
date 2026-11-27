@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pass</title>
+  <link rel="stylesheet" href="../common/ui.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<div class="popup">
+  <header class="header">
+    <img src="../icons/icon-48.png" alt="" width="26" height="26">
+    <div class="header-brand">
+      <strong>Pass</strong>
+      <div id="status" class="status">Loading…</div>
+    </div>
+    <button class="icon-btn" id="refresh" aria-label="Refresh vault" data-tip="Refresh vault"><span class="icon refresh" aria-hidden="true"></span></button>
+    <button class="icon-btn" id="open-manager" aria-label="Open full vault manager" data-tip="Open full vault manager">⤢</button>
+  </header>
+
+  <div id="notice" class="notice" hidden></div>
+
+  <section id="list-view">
+    <div class="search-wrap">
+      <input type="search" id="search" placeholder="Search vault…" autocomplete="off" spellcheck="false">
+    </div>
+    <div id="list" class="list"></div>
+  </section>
+
+  <section id="detail-view" hidden>
+    <button class="back" id="back">← Back</button>
+    <div class="detail-path" id="detail-path"></div>
+    <div class="detail-name" id="detail-name"></div>
+
+    <label>PASSWORD</label>
+    <div class="value-row">
+      <input id="password" type="password" readonly spellcheck="false">
+      <button class="mini" id="reveal" aria-label="Show password" data-tip="Show password">◉</button>
+    </div>
+    <div class="button-row">
+      <button class="btn primary" id="copy-password"><span class="icon copy" aria-hidden="true"></span>Copy password</button>
+    </div>
+
+    <label>USERNAME / NOTES</label>
+    <textarea id="extra" rows="4" readonly spellcheck="false"></textarea>
+    <div class="button-row">
+      <button class="btn" id="copy-extra"><span class="icon copy" aria-hidden="true"></span>Copy notes</button>
+    </div>
+
+    <button class="btn subtle wide" id="open-in-manager">Open in vault manager</button>
+  </section>
+
+</div>
+<div class="toasts" popover="manual" aria-live="polite"></div>
+<script src="../common/api.js"></script>
+<script src="../common/client.js"></script>
+<script src="../common/settings.js"></script>
+<script src="../common/ui.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

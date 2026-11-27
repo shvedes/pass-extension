@@ -1,0 +1,9 @@
+{
+  "name": "org.passwordstore.passfirefox",
+  "description": "Native bridge between the Pass Firefox extension and the pass CLI",
+  "path": "__HOST_PATH__",
+  "type": "stdio",
+  "allowed_extensions": [
+    "passfirefox@passwordstore.local"
+  ]
+}

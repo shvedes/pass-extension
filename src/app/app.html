@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pass — Vault</title>
+  <link rel="stylesheet" href="../common/ui.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app-shell">
+
+  <header class="topbar">
+    <div class="brand" data-tip="Back to the initial view">
+      <span id="brand-lock" class="brand-lock" data-state="unknown" aria-hidden="true">
+        <span class="lock-icon closed"></span>
+        <span class="lock-icon open"></span>
+      </span>
+      <div>
+        <strong>Pass</strong>
+        <small id="store-label">password store</small>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn ghost" id="btn-menu" aria-label="Menu" data-tip="Menu"><span class="top-icon hamburger" aria-hidden="true"></span></button>
+      <div class="menu" id="main-menu" hidden>
+        <button data-action="theme"><span class="menu-icon sun-moon" aria-hidden="true"></span><span id="theme-label">Dark</span></button>
+        <button data-action="find"><span class="menu-icon search" aria-hidden="true"></span>Find</button>
+        <button data-action="init" hidden><span class="menu-icon key" aria-hidden="true"></span>Set up new vault</button>
+        <button data-action="settings"><span class="menu-icon settings" aria-hidden="true"></span>Settings</button>
+        <button data-action="info"><span class="menu-icon info" aria-hidden="true"></span>Store info</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar">
+      <div class="sidebar-search">
+        <span class="search-icon" aria-hidden="true"></span>
+        <input type="text" id="search" role="searchbox" aria-label="Filter vault" placeholder="Filter vault" autocomplete="off" spellcheck="false">
+        <button type="button" class="icon-btn" id="btn-clear-search" aria-label="Clear filter" data-tip="Clear filter" hidden>×</button>
+      </div>
+      <div class="tree-head">
+        <span>VAULT</span>
+        <span id="entry-count" class="muted">0 entries</span>
+      </div>
+      <nav id="tree" class="tree" aria-label="Password vault"></nav>
+      <div class="git-row" aria-label="Git">
+        <button class="btn tiny" data-git="pull" disabled><span class="git-icon" aria-hidden="true"></span>Pull</button>
+        <button class="btn tiny" data-git="push" disabled><span class="git-icon" aria-hidden="true"></span>Push</button>
+        <button class="btn tiny" data-git="status" disabled><span class="git-icon" aria-hidden="true"></span>Status</button>
+      </div>
+    </aside>
+    <div id="sidebar-resizer" class="sidebar-resizer" data-tip="Drag to resize the sidebar"></div>
+
+    <main class="content" id="content">
+      <section id="setup-guide" class="card" aria-labelledby="setup-title" hidden>
+        <h2 id="setup-title">Vault setup</h2>
+        <p id="setup-message"></p>
+        <p id="setup-steps" class="muted"></p>
+        <button type="button" class="btn primary" id="btn-setup" hidden>Set up new vault</button>
+        <button type="button" class="btn ghost" id="btn-setup-settings">Open Settings</button>
+      </section>
+      <section id="empty-state" class="empty-state">
+        <div class="empty-icon">🔐</div>
+        <h2>Select a password</h2>
+        <p>Choose a secret from the vault to reveal it, copy credentials, or edit it.</p>
+        <p class="muted" id="shortcut-tip" hidden>Tip: press <span id="shortcut-keys"></span> to open the vault manager.</p>
+      </section>
+
+      <section id="detail-loading" class="detail" aria-hidden="true" hidden>
+        <div class="detail-header"><div class="skeleton skeleton-title"></div></div>
+        <div class="card">
+          <div class="skeleton skeleton-label"></div>
+          <div class="skeleton skeleton-password"></div>
+        </div>
+        <div class="card">
+          <div class="skeleton skeleton-label"></div>
+          <div class="skeleton skeleton-notes"></div>
+        </div>
+      </section>
+
+      <section id="detail" class="detail" hidden>
+        <div class="detail-header">
+          <h1 id="detail-title"></h1>
+          <div class="detail-quick">
+            <button class="btn tiny danger" data-quick="delete" aria-label="Delete file" data-tip="Delete file"><span class="ctx-icon trash" aria-hidden="true"></span></button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="field-head"><label for="field-password">PASSWORD</label></div>
+          <div class="secret-row">
+            <input id="field-password" class="secret-value" type="password" spellcheck="false">
+            <div class="detail-quick secret-actions">
+              <button class="btn tiny" data-quick="copy-password" aria-label="Copy password" data-tip="Copy password"><span class="ctx-icon copy" aria-hidden="true"></span></button>
+              <button class="btn tiny" data-quick="reveal" aria-label="Show password" data-tip="Show password"><span class="ctx-icon eye" aria-hidden="true"></span></button>
+            </div>
+          </div>
+          <div class="field-actions">
+            <button class="btn tiny primary" data-save="password" disabled>Save</button>
+            <button class="btn tiny ghost" data-clear="password" disabled>Cancel</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="field-head"><label>NOTES</label></div>
+          <textarea id="field-extra" class="extra-value" rows="8" spellcheck="false" placeholder="(no notes)"></textarea>
+          <div class="field-actions">
+            <button class="btn tiny primary" data-save="extra" disabled>Save</button>
+            <button class="btn tiny ghost" data-clear="extra" disabled>Cancel</button>
+          </div>
+        </div>
+
+        <div class="card otp-card" id="otp-card" hidden>
+          <div class="field-head"><label>ONE-TIME PASSWORD</label></div>
+          <div class="otp-row"><span id="otp-value" class="otp-value">——</span></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- ---------------------------- Dialogs ---------------------------- -->
+
+<dialog id="dlg-add" class="dlg">
+  <form method="dialog">
+    <h2>New File</h2>
+    <p class="muted">Save in <code id="add-folder"></code></p>
+    <div class="add-name-heading">
+      <label for="add-name">Name</label>
+      <span id="add-collision" class="collision-mark" aria-hidden="true" hidden>!</span>
+    </div>
+    <input id="add-name" required autocomplete="off" spellcheck="false" placeholder="account">
+    <span id="add-collision-description" hidden>An entry with this name already exists in this folder.</span>
+    <div class="add-secret-heading">
+      <label for="add-value">Secret (first line is the password)</label>
+      <button type="button" class="btn tiny ghost" id="add-generate"><span class="icon spark" aria-hidden="true"></span>Generate password</button>
+    </div>
+    <textarea id="add-value" required rows="6" spellcheck="false" placeholder="password&#10;username: alice&#10;url: https://example.com"></textarea>
+    <p id="add-error" role="alert" hidden></p>
+    <div class="dlg-actions">
+      <button type="button" id="add-cancel" class="btn ghost">Cancel</button>
+      <button class="btn primary" id="add-submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-overwrite" class="dlg" aria-labelledby="overwrite-title">
+  <form method="dialog">
+    <h2 id="overwrite-title">Overwrite entry?</h2>
+    <p><strong id="overwrite-name"></strong> already exists. Replace its contents?</p>
+    <div class="dlg-actions">
+      <button value="cancel" class="btn ghost" autofocus>Cancel</button>
+      <button value="overwrite" class="btn danger">Overwrite</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-create-folder" class="dlg" aria-labelledby="create-folder-title">
+  <form method="dialog">
+    <h2 id="create-folder-title">Create Folder</h2>
+    <p class="muted">Create in <code id="create-folder-parent"></code></p>
+    <label for="create-folder-name">Name</label>
+    <input id="create-folder-name" required autocomplete="off" spellcheck="false" placeholder="folder name">
+    <div class="dlg-actions">
+      <button value="cancel" class="btn ghost" formnovalidate>Cancel</button>
+      <button value="ok" class="btn primary">Create</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-delete" class="dlg">
+  <form method="dialog">
+    <h2 id="delete-heading">Delete File?</h2>
+    <p>This permanently removes <strong id="delete-name"></strong><span id="delete-contents" hidden> and everything inside it</span>. Are You sure?</p>
+    <div class="dlg-actions">
+      <button value="cancel" class="btn ghost">Cancel</button>
+      <button value="ok" class="btn danger">Delete</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-rename" class="dlg" aria-labelledby="rename-title">
+  <form method="dialog">
+    <h2 id="rename-title">Rename File</h2>
+    <p class="muted">Current path: <code id="rename-src"></code></p>
+    <label for="rename-name">New name</label>
+    <input id="rename-name" required autocomplete="off" spellcheck="false">
+    <div class="dlg-actions">
+      <button type="button" id="rename-cancel" class="btn ghost">Cancel</button>
+      <button value="ok" class="btn primary">Rename</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-find" class="dlg wide">
+  <form method="dialog">
+    <h2>Find / grep</h2>
+    <label for="find-query">Search query</label>
+    <input id="find-query" required autocomplete="off" spellcheck="false" placeholder="search term">
+    <label class="check"><input type="checkbox" id="find-grep"> Search decrypted contents (<code>pass grep</code>)</label>
+    <label class="check"><input type="checkbox" id="find-ignorecase"> Case-insensitive (grep -i)</label>
+    <div class="dlg-actions">
+      <button value="cancel" class="btn ghost" formnovalidate>Close</button>
+      <button value="ok" class="btn primary">Search</button>
+    </div>
+  </form>
+  <pre id="find-output" class="output" hidden></pre>
+</dialog>
+
+<dialog id="dlg-init" class="dlg">
+  <form method="dialog">
+    <h2>Set up new vault</h2>
+    <p>Choose the GPG key that will encrypt new entries in <code id="init-store"></code>. You’ll need access to the private key to read them.</p>
+    <label for="init-key">GPG encryption key</label>
+    <select id="init-key" required></select>
+    <div class="dlg-actions">
+      <button value="cancel" class="btn ghost" formnovalidate>Cancel</button>
+      <button value="ok" class="btn primary">Set up vault</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-settings" class="dlg">
+  <form method="dialog">
+    <h2>Settings</h2>
+    <h3 class="section-title"><label for="settings-store-path">Password store</label></h3>
+    <div class="store-row">
+      <button type="button" class="btn tiny" id="btn-choose-store" aria-label="Choose folder" data-tip="Choose folder"><span class="ctx-icon folder" aria-hidden="true"></span></button>
+      <input id="settings-store-path" type="text" spellcheck="false" placeholder="/path/to/password-store">
+    </div>
+    <h3 class="section-title">Git sync</h3>
+    <label class="check"><input type="checkbox" id="setting-autopush"> Push automatically after vault changes</label>
+    <label class="check"><input type="checkbox" id="setting-autopull"> Pull automatically when the browser starts</label>
+    <div class="dlg-actions">
+      <button value="cancel" class="btn ghost" formnovalidate>Cancel</button>
+      <button value="ok" class="btn primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-output" class="dlg wide">
+  <h2 id="output-title">Output</h2>
+  <pre id="output-body" class="output"></pre>
+  <div class="dlg-actions">
+    <button class="btn ghost" id="output-copy">Copy</button>
+    <button class="btn primary" id="output-close">Close</button>
+  </div>
+</dialog>
+
+<div id="context-menu" class="context-menu" hidden>
+  <button data-cmd="new"><span class="ctx-icon plus"></span>New file</button>
+  <button data-cmd="refresh"><span class="ctx-icon refresh"></span>Refresh vault</button>
+  <button data-cmd="settings"><span class="ctx-icon settings"></span>Settings</button>
+  <button data-cmd="folder-add"><span class="ctx-icon plus"></span>New file</button>
+  <button data-cmd="create-folder"><span class="ctx-icon folder-plus"></span>Create folder</button>
+  <button data-cmd="folder-rename"><span class="ctx-icon pencil"></span>Rename</button>
+  <button data-cmd="folder-delete" class="danger"><span class="ctx-icon trash"></span>Delete folder</button>
+  <button data-cmd="copy-password"><span class="ctx-icon copy"></span>Copy password</button>
+  <button data-cmd="copy-extra"><span class="ctx-icon notes"></span>Copy notes</button>
+  <button data-cmd="otp"><span class="ctx-icon entry"></span>Get one-time password</button>
+  <button data-cmd="otp-clip"><span class="ctx-icon copy"></span>Copy one-time password</button>
+  <button data-cmd="rename"><span class="ctx-icon pencil"></span>Rename</button>
+  <button data-cmd="delete" class="danger"><span class="ctx-icon trash"></span>Delete</button>
+</div>
+
+<div id="toasts" class="toasts" popover="manual" aria-live="polite"></div>
+
+<script src="../common/api.js"></script>
+<script src="../common/client.js"></script>
+<script src="../common/settings.js"></script>
+<script src="../common/ui.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

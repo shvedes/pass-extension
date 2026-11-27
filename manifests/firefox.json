@@ -1,0 +1,51 @@
+{
+  "name": "Pass",
+  "version": "0.0.1",
+  "description": "Full-featured browser client for the standard Unix password manager (pass), with a browsable file/folder vault view.",
+  "icons": {
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": [
+    "nativeMessaging",
+    "clipboardWrite",
+    "storage"
+  ],
+  "options_ui": {
+    "page": "app/app.html",
+    "open_in_tab": true
+  },
+  "commands": {
+    "open-manager": {
+      "suggested_key": {
+        "default": "Alt+Shift+P"
+      },
+      "description": "Open the Pass vault manager"
+    }
+  },
+  "manifest_version": 2,
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "passfirefox@passwordstore.local",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "background": {
+    "scripts": [
+      "common/api.js",
+      "common/settings.js",
+      "background.js"
+    ]
+  },
+  "browser_action": {
+    "default_title": "Pass — password manager",
+    "default_popup": "popup/popup.html",
+    "default_icon": "icons/icon-48.png"
+  }
+}
