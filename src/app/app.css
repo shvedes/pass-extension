@@ -350,11 +350,38 @@ dialog.dlg .add-secret-heading label { margin: 0; }
   font: bold 11px/12px sans-serif;
 }
 dialog.dlg label { display: block; font-size: 12px; color: var(--muted); margin: 12px 0 5px; }
-dialog.dlg input:not([type=checkbox]), dialog.dlg textarea, dialog.dlg select {
+dialog.dlg input:not([type=checkbox], [type=radio]), dialog.dlg textarea, dialog.dlg select {
   width: 100%; background: var(--bg); border: 1px solid var(--border);
   border-radius: 8px; padding: 8px 10px; outline: none;
 }
 dialog.dlg input:focus, dialog.dlg textarea:focus, dialog.dlg select:focus { border-color: var(--accent); }
+.key-picker-label { font-size: 12px; color: var(--muted); margin: 12px 0 5px; }
+.key-picker summary {
+  display: flex; align-items: center; gap: 10px; justify-content: space-between;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+  padding: 8px 10px; cursor: pointer; list-style: none;
+}
+.key-picker summary::-webkit-details-marker { display: none; }
+.key-picker summary::after {
+  content: ""; width: 14px; height: 14px; flex: none;
+  background: var(--muted);
+  mask: url(../icons/lucide/chevron-right.svg) center / contain no-repeat;
+}
+.key-picker[open] summary::after { transform: rotate(90deg); }
+.key-picker summary:hover, .key-picker summary:focus-visible { border-color: var(--accent); }
+.key-picker-options {
+  max-height: min(220px, 35vh); overflow: auto; margin-top: 4px;
+  padding: 4px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg);
+}
+dialog.dlg label.key-picker-option {
+  display: flex; align-items: center; gap: 8px; margin: 0;
+  padding: 6px; border-radius: 6px; color: var(--text); cursor: pointer;
+}
+.key-picker-option:hover, .key-picker-option:focus-within,
+.key-picker-option:has(input:checked) { background: var(--selection-bg); }
+.key-picker-option input { flex: none; margin: 0; accent-color: var(--accent); }
+.key-picker-option span, #init-key-selection { min-width: 0; overflow-wrap: anywhere; }
+.key-picker-option code { display: block; color: var(--muted); }
 .section-title {
   margin: 14px 0 6px;
   font-size: 14px;

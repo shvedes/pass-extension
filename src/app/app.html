@@ -213,8 +213,13 @@
   <form method="dialog">
     <h2>Set up new vault</h2>
     <p>Choose the GPG key that will encrypt new entries in <code id="init-store"></code>. You’ll need access to the private key to read them.</p>
-    <label for="init-key">GPG encryption key</label>
-    <select id="init-key" required></select>
+    <div id="init-key-label" class="key-picker-label">GPG encryption key</div>
+    <details id="init-key-picker" class="key-picker">
+      <summary aria-labelledby="init-key-label init-key-selection">
+        <span id="init-key-selection"></span>
+      </summary>
+      <div id="init-keys" class="key-picker-options" role="group" aria-labelledby="init-key-label"></div>
+    </details>
     <div class="dlg-actions">
       <button value="cancel" class="btn ghost" formnovalidate>Cancel</button>
       <button value="ok" class="btn primary">Set up vault</button>
@@ -230,7 +235,11 @@
       <button type="button" class="btn tiny" id="btn-choose-store" aria-label="Choose folder" data-tip="Choose folder"><span class="ctx-icon folder" aria-hidden="true"></span></button>
       <input id="settings-store-path" type="text" spellcheck="false" placeholder="/path/to/password-store">
     </div>
-    <h3 class="section-title">Git sync</h3>
+    <h3 class="section-title">Git</h3>
+    <label for="setting-git-remote">Remote URL (origin)</label>
+    <input id="setting-git-remote" type="text" spellcheck="false"
+           placeholder="git@example.com:owner/vault.git" aria-describedby="setting-git-remote-help">
+    <p id="setting-git-remote-help" class="muted">Saving a remote URL initializes Git if needed.</p>
     <label class="check"><input type="checkbox" id="setting-autopush"> Push automatically after vault changes</label>
     <label class="check"><input type="checkbox" id="setting-autopull"> Pull automatically when the browser starts</label>
     <div class="dlg-actions">
@@ -251,10 +260,10 @@
 
 <div id="context-menu" class="context-menu" hidden>
   <button data-cmd="new"><span class="ctx-icon plus"></span>New file</button>
+  <button data-cmd="folder-add"><span class="ctx-icon plus"></span>New file</button>
+  <button data-cmd="create-folder"><span class="ctx-icon folder-plus"></span>New folder</button>
   <button data-cmd="refresh"><span class="ctx-icon refresh"></span>Refresh vault</button>
   <button data-cmd="settings"><span class="ctx-icon settings"></span>Settings</button>
-  <button data-cmd="folder-add"><span class="ctx-icon plus"></span>New file</button>
-  <button data-cmd="create-folder"><span class="ctx-icon folder-plus"></span>Create folder</button>
   <button data-cmd="folder-rename"><span class="ctx-icon pencil"></span>Rename</button>
   <button data-cmd="folder-delete" class="danger"><span class="ctx-icon trash"></span>Delete folder</button>
   <button data-cmd="copy-password"><span class="ctx-icon copy"></span>Copy password</button>

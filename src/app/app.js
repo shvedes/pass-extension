@@ -760,21 +760,58 @@ setupFormDialog("#dlg-rename", async (dialog) => {
   };
 });
 
+const initKeyPicker = $("#init-key-picker");
+const initKeys = $("#init-keys");
+
+function showSelectedInitKey() {
+  const selected = initKeys.querySelector("input:checked");
+  $("#init-key-selection").textContent = selected?.labels[0].textContent || "";
+}
+
+initKeys.addEventListener("change", showSelectedInitKey);
+initKeys.addEventListener("click", (event) => {
+  if (!event.target.matches("input")) return;
+  initKeyPicker.open = false;
+  initKeyPicker.querySelector("summary").focus();
+});
+initKeyPicker.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || !initKeyPicker.open) return;
+  event.preventDefault();
+  initKeyPicker.open = false;
+  initKeyPicker.querySelector("summary").focus();
+});
+
 function openSetup() {
   const setup = state.info?.setup;
   if (setup?.state !== "new-vault") return;
   const dialog = $("#dlg-init");
   dialog.dataset.storeDir = state.info.storeDir;
   $("#init-store").textContent = shortPath(state.info.storeDir);
-  $("#init-key").replaceChildren(...setup.keys.map(({ fingerprint, label }) =>
-    new Option(label ? `${label} (${fingerprint})` : fingerprint, fingerprint)
-  ));
+  initKeyPicker.open = false;
+  initKeys.replaceChildren(...setup.keys.map(({ fingerprint, label }, index) => {
+    const option = document.createElement("label");
+    option.className = "key-picker-option";
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "init-key";
+    radio.value = fingerprint;
+    radio.checked = index === 0;
+    radio.required = true;
+    const description = document.createElement("span");
+    if (label) description.append(label, " ");
+    const id = document.createElement("code");
+    id.textContent = fingerprint;
+    description.append(id);
+    option.append(radio, description);
+    return option;
+  }));
+  showSelectedInitKey();
   UI.showModal(dialog);
 }
 
 setupFormDialog("#dlg-init", async () => {
   await withProgress("Setting up the vault…", () =>
-    PassClient.init($("#init-key").value, $("#dlg-init").dataset.storeDir)
+    PassClient.init(initKeys.querySelector("input:checked").value, $("#dlg-init").dataset.storeDir)
   );
   await refreshStore();
   await maybeAutoPush();
@@ -783,6 +820,13 @@ setupFormDialog("#dlg-init", async () => {
 
 async function openSettings() {
   const settings = await Settings.get();
+  const remote = $("#setting-git-remote");
+  const git = state.info ? await guard(() => PassClient.gitRemote()) : null;
+  remote.defaultValue = remote.value = git?.url || "";
+  remote.disabled = !git?.available;
+  $("#setting-git-remote-help").textContent = git?.available
+    ? "Saving a remote URL initializes Git if needed."
+    : git ? "Git is unavailable on the browser’s PATH." : "Couldn’t load Git settings.";
   const path = $("#settings-store-path");
   path.value = state.info?.storeDir || "";
   path.required = !!path.value;
@@ -794,17 +838,27 @@ async function openSettings() {
 setupFormDialog("#dlg-settings", async () => {
   const path = $("#settings-store-path").value;
   const storeChanged = path !== (state.info?.storeDir || "");
+  const remote = $("#setting-git-remote");
+  const remoteUrl = remote.value.trim();
+  const remoteChanged = !remote.disabled && remoteUrl !== remote.defaultValue;
+  if (remoteChanged && !remoteUrl) throw new Error("Enter a Git remote URL.");
   const autoPush = $("#setting-autopush").checked;
   const wasAutoPush = (await Settings.get()).autoPush;
-  if (storeChanged) await PassClient.setStore(path);
+  if (remoteChanged) {
+    await withProgress("Saving Git remote…", () =>
+      PassClient.setGitRemote(remoteUrl, state.info?.storeDir, storeChanged ? path : undefined));
+    remote.defaultValue = remote.value = remoteUrl;
+  } else if (storeChanged) {
+    await PassClient.setStore(path);
+  }
   await Settings.update({
     autoPush,
     autoPull: $("#setting-autopull").checked,
   });
   return async () => {
     toast("Settings saved");
-    if (storeChanged) {
-      clearDetail();
+    if (storeChanged || remoteChanged) {
+      if (storeChanged) clearDetail();
       await refreshStore();
     }
     if (autoPush && !wasAutoPush) await maybeAutoPush();

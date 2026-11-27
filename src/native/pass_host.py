@@ -554,6 +554,58 @@ def action_git(msg):
     return {"output": result["stdout"] + result["stderr"]}
 
 
+def action_git_remote(_msg):
+    root = store_dir()
+    available = bool(shutil.which("git"))
+    url = ""
+    if available and vault_is_git(root):
+        result = run(["git", "-C", root, "config", "--local", "--null", "--get-all", "remote.origin.url"],
+                     check=False)
+        if result["code"] == 0:
+            url = result["stdout"].split("\x00", 1)[0]
+    return {"available": available, "url": url}
+
+
+def action_set_git_remote(msg):
+    root = store_dir()
+    if msg.get("storeDir") != root:
+        raise RuntimeError("The password store changed. Reopen Settings and try again.")
+    new_store = msg.get("newStoreDir")
+    if new_store is not None:
+        if not isinstance(new_store, str) or not new_store.strip():
+            raise ValueError("A directory path is required")
+        root = os.path.abspath(os.path.expanduser(new_store))
+    if not shutil.which("git"):
+        raise RuntimeError("Git is not installed or isn’t on the browser’s PATH.")
+    url = msg.get("url")
+    if (not isinstance(url, str) or not url.strip()
+            or any(ord(char) < 32 or ord(char) == 127 for char in url)
+            or re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*::", url.strip())):
+        raise ValueError("Enter an SSH, HTTPS, or local Git remote URL.")
+    url = url.strip()
+    if not vault_is_git(root):
+        if not Path(root).is_dir() or not (
+                (Path(root) / ".gpg-id").is_file() or os.environ.get("PASSWORD_STORE_KEY", "").strip()):
+            raise RuntimeError("Set up the password vault before initializing Git.")
+        run_pass(["git", "init"], timeout=TIMEOUTS["git"],
+                 extra_env={"PASSWORD_STORE_DIR": root})
+        if not vault_is_git(root):
+            raise RuntimeError("Could not initialize the vault’s Git repository.")
+
+    git = ["git", "-C", root]
+    remotes = run([*git, "remote"])["stdout"].splitlines()
+    if "origin" in remotes:
+        run([*git, "remote", "set-url", "--", "origin", url])
+    else:
+        tracking = run([*git, "config", "--get", "push.autoSetupRemote"], check=False)
+        if tracking["code"] == 1:
+            run([*git, "config", "--local", "push.autoSetupRemote", "true"])
+        run([*git, "remote", "add", "--", "origin", url])
+    if new_store is not None:
+        save_store_dir(root)
+    return {}
+
+
 def action_init(msg):
     root = store_dir()
     if msg.get("storeDir") != root:
@@ -705,6 +757,8 @@ HANDLERS = {
     "grep": action_grep,
     "init": action_init,
     "git": action_git,
+    "gitRemote": action_git_remote,
+    "setGitRemote": action_set_git_remote,
 }
 
 

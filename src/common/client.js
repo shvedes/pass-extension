@@ -35,6 +35,10 @@ const PassClient = {
   grep(query, options = {}) { return this.call("grep", { query, ...options }); },
   init(fingerprint, storeDir) { return this.call("init", { fingerprint, storeDir }); },
   git(command, optional = false) { return this.call("git", { args: [command], optional }); },
+  gitRemote() { return this.call("gitRemote"); },
+  setGitRemote(url, storeDir, newStoreDir) {
+    return this.call("setGitRemote", { url, storeDir, newStoreDir });
+  },
   chooseStore() { return this.call("chooseStore", { pickOnly: true }); },
   setStore(path) { return this.call("setStore", { path }); },
   gpgStatus() { return this.call("gpgStatus"); }
